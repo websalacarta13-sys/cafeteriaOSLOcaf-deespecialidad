@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSLO Café de Especialidad | Luján, Argentina</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #2C1810;
+            --color-accent: #D4A574;
+            --color-cream: #F5F0E8;
+            --color-petal: #E8D5D0;
+            --color-gold: #C9A961;
+            --color-coffee: #4A3728;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--color-cream);
+            color: var(--color-primary);
+            overflow-x: hidden;
+        }
+
+        /* Pétalos animados de fondo */
+        .petals-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .petal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, rgba(212, 165, 116, 0.3), rgba(232, 213, 208, 0.2));
+            border-radius: 0 50% 0 50%;
+            animation: fall linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+                90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Efecto de luces tenues */
+        .ambient-light {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(201, 169, 97, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .light-1 { top: 10%; left: 10%; animation-delay: 0s; }
+        .light-2 { top: 60%; right: 10%; animation-delay: 2s; }
+        .light-3 { bottom: 20%; left: 30%; animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        /* Navegación */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(245, 240, 232, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(212, 165, 116, 0.2);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .logo span {
+            color: var(--color-gold);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--color-primary);
+            font-weight: 500;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--color-gold);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            background: linear-gradient(135deg, rgba(245, 240, 232, 0.9), rgba(232, 213, 208, 0.6));
+        }
+
+        .hero-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: var(--color-primary);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .hero-content .subtitle {
+            font-size: 1.3rem;
+            font-weight: 300;
+            letter-spacing: 4px;
+            color: var(--color-coffee);
+            margin-bottom: 10px;
+        }
+
+        .hero-content .location {
+            font-size: 1rem;
+            color: var(--color-gold);
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 15px 40px;
+            background: var(--color-primary);
+            color: var(--color-cream);
+            text-decoration: none;
+            font-weight: 500;
+            letter-spacing: 2px;
+            border-radius: 50px;
+            transition: all 0.4s ease;
+            border: 2px solid var(--color-primary);
+        }
+
+        .cta-button:hover {
+            background: transparent;
+            color: var(--color-primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(44, 24, 16, 0.2);
+        }
+
+        /* Sección de Especialidad */
+        .specialty {
+            padding: 100px 50px;
+            position: relative;
+            z-index: 10;
+            background: var(--color-cream);
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 60px;
+            color: var(--color-primary);
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: var(--color-gold);
+        }
+
+        .coffee-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .coffee-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(44, 24, 16, 0.08);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coffee-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--color-gold), var(--color-accent));
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .coffee-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .coffee-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(44, 24, 16, 0.15);
+        }
+
+        .coffee-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .coffee-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--color-primary);
+        }
+
+        .coffee-card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--color-coffee);
+        }
+
+        /* Galería con efecto emotivo */
+        .gallery {
+            padding: 100px 50px;
+            background: linear-gradient(to bottom, var(--color-cream), rgba(232, 213, 208, 0.4));
+            position: relative;
+            z-index: 10;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            height: 300px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(44, 24, 16, 0.8), transparent);
+            padding: 30px;
+            color: white;
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+        }
+
+        /* Opiniones */
+        .reviews {
+            padding: 100px 50px;
+            background: var(--color-primary);
+            color: var(--color-cream);
+            position: relative;
+            z-index: 10;
+        }
+
+        .reviews .section-title {
+            color: var(--color-cream);
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .review-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 15px;
+            border: 1px solid rgba(212, 165, 116, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+        }
+
+        .review-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .stars {
+            color: var(--color-gold);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .review-text {
+            font-style: italic;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .reviewer {
+            font-weight: 600;
+            color: var(--color-accent);
+        }
+
+        .rating-highlight {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            background: rgba(201, 169, 97, 0.1);
+            border-radius: 20px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .rating-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            color: var(--color-gold);
+            font-weight: 700;
+        }
+
+        .rating-text {
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            margin-top: 10px;
+        }
+
+        /* Ubicación */
+        .location-section {
+            padding: 100px 50px;
+            background: var(--color-cream);
+            position: relative;
+            z-index: 10;
+        }
+
+        .location-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .location-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--color-primary);
+        }
+
+        .location-info p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--color-coffee);
+            margin-bottom: 15px;
+        }
+
+        .location-details {
+            margin-top: 30px;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(44, 24, 16, 0.08);
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .detail-icon {
+            color: var(--color-gold);
+            font-size: 1.2rem;
+        }
+
+        .map-container {
+            height: 400px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(44, 24, 16, 0.15);
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Footer emotivo */
+        footer {
+            background: var(--color-primary);
+            color: var(--color-cream);
+            padding: 60px 50px 30px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .footer-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            letter-spacing: 4px;
+        }
+
+        .footer-tagline {
+            font-size: 1.2rem;
+            font-style: italic;
+            color: var(--color-accent);
+            margin-bottom: 40px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .social-links a {
+            color: var(--color-cream);
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--color-gold);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(212, 165, 116, 0.2);
+            padding-top: 30px;
+            font-size: 0.9rem;
+            color: rgba(245, 240, 232, 0.6);
+        }
+
+        /* Animaciones de entrada */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 3rem; }
+            .section-title { font-size: 2rem; }
+            .gallery-grid { grid-template-columns: 1fr; }
+            .location-content { grid-template-columns: 1fr; }
+            nav { padding: 15px 20px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Efectos de fondo -->
+    <div class="petals-container" id="petals"></div>
+    <div class="ambient-light light-1"></div>
+    <div class="ambient-light light-2"></div>
+    <div class="ambient-light light-3"></div>
+
+    <!-- Navegación -->
+    <nav>
+        <div class="logo">OSLO<span>.</span></div>
+        <ul class="nav-links">
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#especialidad">Especialidad</a></li>
+            <li><a href="#galeria">Galería</a></li>
+            <li><a href="#opiniones">Opiniones</a></li>
+            <li><a href="#ubicacion">Ubicación</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" id="inicio">
+        <div class="hero-content">
+            <p class="subtitle">Café de Especialidad</p>
+            <h1>OSLO</h1>
+            <p class="location">📍 Av. Fernández Beschtedt 2225, Luján, Argentina</p>
+            <a href="#ubicacion" class="cta-button">Descubrí la Experiencia</a>
+        </div>
+    </section>
+
+    <!-- Especialidad -->
+    <section class="specialty" id="especialidad">
+        <h2 class="section-title fade-in">Nuestra Especialidad</h2>
+        <div class="coffee-grid">
+            <div class="coffee-card fade-in">
+                <div class="coffee-icon">☕</div>
+                <h3>Granos Selectos</h3>
+                <p>Seleccionamos los mejores granos de café de origen único, tostados artesanalmente para resaltar cada nota de sabor.</p>
+            </div>
+            <div class="coffee-card fade-in">
+                <div class="coffee-icon">🌿</div>
+                <h3>Preparación Precisa</h3>
+                <p>Cada taza es preparada con técnicas de extracción precisas por nuestros baristas certificados.</p>
+            </div>
+            <div class="coffee-card fade-in">
+                <div class="coffee-icon">✨</div>
+                <h3>Ambiente Único</h3>
+                <p>Un espacio diseñado para que disfrutes cada sorbo en un entorno cálido y acogedor en el corazón de Luján.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Galería -->
+    <section class="gallery" id="galeria">
+        <h2 class="section-title fade-in">Momentos OSLO</h2>
+        <div class="gallery-grid">
+            <div class="gallery-item fade-in">
+                <img src="https://kimi-web-img.moonshot.cn/img/bucket.somosohlala.com.ar/1924b38bb47f9e25f0e2f27a404f7244530885d5.webp" alt="Matcha Latte Art">
+                <div class="gallery-overlay">
+                    <p>Arte en cada taza</p>
+                </div>
+            </div>
+            <div class="gallery-item fade-in">
+                <img src="https://kimi-web-img.moonshot.cn/img/images.adsttc.com/e1e3eb96620d228a65af9c26c7612056adbd2afa.jpg" alt="Interior Café Especialidad">
+                <div class="gallery-overlay">
+                    <p>Diseño contemporáneo</p>
+                </div>
+            </div>
+            <div class="gallery-item fade-in">
+                <img src="https://kimi-web-img.moonshot.cn/img/www.canal26.com/ab6c6b45bad1f851ff616d60fadc9aadcb76435d.jpg" alt="Café con Latte Art">
+                <div class="gallery-overlay">
+                    <p>Calidad de especialidad</p>
+                </div>
+            </div>
+            <div class="gallery-item fade-in">
+                <img src="https://kimi-web-img.moonshot.cn/img/dailycoffeenews.com/578fbeeb17e806a5fcfa3ec50e852375fced913b.jpg" alt="Barra de Café Moderna">
+                <div class="gallery-overlay">
+                    <p>Barra profesional</p>
+                </div>
+            </div>
+            <div class="gallery-item fade-in">
+                <img src="https://kimi-web-img.moonshot.cn/img/mindsparklemag.com/3113a0f31438ae898f8e10d208c7da1d8852ea95.jpg" alt="Interior Moderno Café">
+                <div class="gallery-overlay">
+                    <p>Espacio acogedor</p>
+                </div>
+            </div>
+            <div class="gallery-item fade-in">
+                <img src="https://kimi-web-img.moonshot.cn/img/designbyfinch.com/18617ff92278bdf327ab3b923cf45bc582af5872.jpg" alt="Diseño Minimalista Café">
+                <div class="gallery-overlay">
+                    <p>Detalles cuidados</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Opiniones -->
+    <section class="reviews" id="opiniones">
+        <h2 class="section-title fade-in">Lo que dicen nuestros clientes</h2>
+        <div class="reviews-grid">
+            <div class="review-card fade-in">
+                <div class="stars">★★★★★</div>
+                <p class="review-text">"El mejor café de especialidad en Luján. Se nota la pasión en cada detalle, desde el aroma hasta el último sorbo. Un lugar mágico para desconectar."</p>
+                <p class="reviewer">— María L., Luján</p>
+            </div>
+            <div class="review-card fade-in">
+                <div class="stars">★★★★★</div>
+                <p class="review-text">"Ambiente increíble y café de primera calidad. Los baristas conocen perfectamente su arte. Mi lugar favorito para trabajar y relajarme."</p>
+                <p class="reviewer">— Juan P., Buenos Aires</p>
+            </div>
+            <div class="review-card fade-in">
+                <div class="stars">★★★★★</div>
+                <p class="review-text">"Una experiencia sensorial única. El flat white es excepcional y la atención hace sentir como en casa. Altamente recomendado."</p>
+                <p class="reviewer">— Carolina M., Luján</p>
+            </div>
+        </div>
+        <div class="rating-highlight fade-in">
+            <div class="rating-number">4.9</div>
+            <p class="rating-text">Calificación promedio basada en opiniones verificadas</p>
+        </div>
+    </section>
+
+    <!-- Ubicación -->
+    <section class="location-section" id="ubicacion">
+        <h2 class="section-title fade-in">Encontranos en Luján</h2>
+        <div class="location-content">
+            <div class="location-info fade-in">
+                <h3>Visitá OSLO Café</h3>
+                <p>Estamos ubicados en el corazón de Luján, en una zona accesible y con fácil llegada. Vení a disfrutar de una experiencia de café única en un ambiente diseñado para vos.</p>
+                
+                <div class="location-details">
+                    <div class="detail-item">
+                        <span class="detail-icon">📍</span>
+                        <span>Av. Fernández Beschtedt 2225, Luján, Buenos Aires, Argentina</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">🕐</span>
+                        <span>Lunes a Sábados: 8:00 - 20:00 | Domingos: 9:00 - 19:00</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">📱</span>
+                        <span>Contactanos por WhatsApp para reservas</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">✓</span>
+                        <span>Verificado en Google Business</span>
+                    </div>
+                </div>
+            </div>
+            <div class="map-container fade-in">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3281.7394728570456!2d-59.1025!3d-34.5642!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzTCsDMzJzUxLjEiUyA1OcKwMDYnMDkuMCJX!5e0!3m2!1ses!2sar!4v1" 
+                    allowfullscreen="" 
+                    loading="lazy" 
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">OSLO.</div>
+            <p class="footer-tagline">"Donde cada taza cuenta una historia"</p>
+            
+            <div class="social-links">
+                <a href="#">📷</a>
+                <a href="#">📘</a>
+                <a href="#">💬</a>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>© 2026 OSLO Café de Especialidad. Todos los derechos reservados.</p>
+                <p>Hecho con ❤️ en Luján, Argentina</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Generar pétalos animados
+        function createPetals() {
+            const container = document.getElementById('petals');
+            const petalCount = 15;
+            
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                petal.style.animationDelay = Math.random() * 10 + 's';
+                petal.style.width = (Math.random() * 15 + 10) + 'px';
+                petal.style.height = petal.style.width;
+                container.appendChild(petal);
+            }
+        }
+
+        // Animación de entrada al scroll
+        function handleScroll() {
+            const elements = document.querySelectorAll('.fade-in');
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                if (elementTop < windowHeight - 100) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+
+        // Inicializar
+        window.addEventListener('load', () => {
+            createPetals();
+            handleScroll();
+        });
+
+        window.addEventListener('scroll', handleScroll);
+
+        // Smooth scroll para navegación
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
